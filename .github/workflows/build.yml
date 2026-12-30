@@ -29,6 +29,18 @@ jobs:
           python -m pip install --upgrade pip
           pip install --upgrade buildozer cython setuptools
 
+      - name: Pre-install Android SDK packages
+        run: |
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          mkdir -p "$SDK"
+          cd "$SDK"
+          curl -sSLo cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip
+          unzip -q cmdtools.zip
+          yes | tools/bin/sdkmanager --sdk_root="$SDK" --licenses > /dev/null || true
+          yes | tools/bin/sdkmanager --sdk_root="$SDK" "platform-tools" "build-tools;34.0.0" "platforms;android-33"
+          ls "$SDK/build-tools"
+          ls "$SDK/build-tools/34.0.0/aidl"
+
       - name: Build APK
         shell: bash
         run: buildozer -v android debug 2>&1 | tee build.log
